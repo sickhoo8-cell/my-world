@@ -1,0 +1,963 @@
+
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MY TASKS | MY WORLD</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #101118;
+            color: #f4f3f8;
+            font-family: "Pretendard", "Malgun Gothic",
+            sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 22px 80px;
+        }
+
+        /* 상단 */
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #373a4b;
+        }
+
+        .brand {
+            color: #d8c7ff;
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .back-link {
+            padding: 11px 15px;
+            border: 1px solid #45495f;
+            border-radius: 9px;
+            color: #d5d3df;
+            font-size: 13px;
+        }
+
+        .back-link:hover {
+            background: #272a37;
+        }
+
+        /* 페이지 소개 */
+
+        .intro {
+            margin: 38px 0 28px;
+        }
+
+        .eyebrow {
+            color: #bda8ff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+        }
+
+        h1 {
+            margin: 10px 0;
+            font-size: 32px;
+        }
+
+        .description {
+            color: #aaa8ba;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* 공통 카드 */
+
+        .card {
+            background: #1e202b;
+            border: 1px solid #373a4b;
+            border-radius: 17px;
+            padding: 26px;
+            margin-bottom: 22px;
+        }
+
+        .card-title {
+            margin: 0 0 20px;
+            font-size: 17px;
+        }
+
+        /* 통계 카드 */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: #1e202b;
+            border: 1px solid #373a4b;
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .stat-label {
+            color: #aaa8ba;
+            font-size: 12px;
+        }
+
+        .stat-number {
+            display: block;
+            margin-top: 12px;
+            color: #f4f3f8;
+            font-size: 29px;
+            font-weight: 900;
+        }
+
+        .stat-number.purple {
+            color: #bda8ff;
+        }
+
+        .stat-number.green {
+            color: #8de0bb;
+        }
+
+        /* 진행률 */
+
+        .progress-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .progress-header h2 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .progress-value {
+            color: #bda8ff;
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .progress-track {
+            height: 12px;
+            overflow: hidden;
+            background: #353747;
+            border-radius: 100px;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            background: linear-gradient(
+                    90deg,
+                    #7551e0,
+                    #b498ff
+            );
+            border-radius: inherit;
+            transition: width .3s ease;
+        }
+
+        .progress-note {
+            margin: 13px 0 0;
+            color: #aaa8ba;
+            font-size: 12px;
+        }
+
+        /* 할 일 등록 */
+
+        .create-form {
+            display: flex;
+            gap: 11px;
+        }
+
+        .task-input {
+            flex: 1;
+            min-width: 0;
+            min-height: 46px;
+            padding: 12px 15px;
+            background: #171923;
+            border: 1px solid #45495f;
+            border-radius: 10px;
+            outline: none;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .task-input:focus {
+            border-color: #825cf0;
+            box-shadow: 0 0 0 3px
+            rgba(130, 92, 240, .15);
+        }
+
+        .task-input::placeholder {
+            color: #777589;
+        }
+
+        .button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 11px 18px;
+            min-height: 42px;
+            border: 0;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .button-primary {
+            background: #825cf0;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: #7048df;
+        }
+
+        .button-secondary {
+            background: #303344;
+            color: #d5d3df;
+            border: 1px solid #45495f;
+        }
+
+        .button-danger {
+            background: #3b2837;
+            color: #f4a4b0;
+            border: 1px solid #694252;
+        }
+
+        .button-danger:hover {
+            background: #54303f;
+        }
+
+        /* 메시지 */
+
+        .message {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .message-success {
+            background: #173b32;
+            color: #8de0bb;
+            border: 1px solid #28664f;
+        }
+
+        .message-error {
+            background: #44252d;
+            color: #ffb6c1;
+            border: 1px solid #74404b;
+        }
+
+        /* 목록 필터 */
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .list-header h2 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .filter-button {
+            padding: 9px 13px;
+            background: #292b39;
+            border: 1px solid #424457;
+            border-radius: 9px;
+            color: #b7b4c7;
+            font-size: 12px;
+        }
+
+        .filter-button.active {
+            background: #352c50;
+            border-color: #825cf0;
+            color: #e5dcff;
+            font-weight: 800;
+        }
+
+        /* 할 일 목록 */
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .task-item {
+            padding: 16px;
+            background: #272a37;
+            border: 1px solid #3a3d50;
+            border-radius: 12px;
+        }
+
+        .task-item.completed {
+            background: #222933;
+            border-color: #34544b;
+        }
+
+        .task-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .toggle-form {
+            flex-shrink: 0;
+        }
+
+        .check-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border-radius: 8px;
+            border: 2px solid #81779e;
+            background: transparent;
+            color: transparent;
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .task-item.completed .check-button {
+            background: #3c9875;
+            border-color: #3c9875;
+            color: white;
+        }
+
+        .task-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #9697a6;
+        }
+
+        .task-date {
+            display: block;
+            margin-top: 5px;
+            color: #9290a5;
+            font-size: 11px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .small-button {
+            padding: 8px 11px;
+            font-size: 11px;
+            min-height: 34px;
+        }
+
+        /* 수정 폼 */
+
+        .edit-panel {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #434657;
+        }
+
+        .edit-panel[hidden] {
+            display: none;
+        }
+
+        .edit-form {
+            display: flex;
+            gap: 9px;
+        }
+
+        .edit-form .task-input {
+            min-height: 42px;
+        }
+
+        /* 비어있는 목록 */
+
+        .empty-state {
+            padding: 55px 20px;
+            text-align: center;
+            border: 1px dashed #45495f;
+            border-radius: 12px;
+            color: #aaa8ba;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 14px;
+        }
+
+        .empty-state h3 {
+            color: #d5d3df;
+            font-size: 16px;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+        }
+
+        .footer {
+            margin-top: 32px;
+            text-align: center;
+            color: #777589;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 650px) {
+            .page {
+                padding: 20px 14px 60px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 19px;
+            }
+
+            .stats-grid {
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 15px 11px;
+            }
+
+            .stat-number {
+                font-size: 24px;
+            }
+
+            .create-form,
+            .edit-form {
+                flex-direction: column;
+            }
+
+            .task-row {
+                flex-wrap: wrap;
+            }
+
+            .task-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- 상단 -->
+
+    <header class="header">
+
+        <a class="brand"
+           th:href="@{/workspace}"
+           href="/workspace">
+            MY WORLD
+        </a>
+
+        <a class="back-link"
+           th:href="@{/workspace}"
+           href="/workspace">
+            Workspace 돌아가기
+        </a>
+
+    </header>
+
+    <!-- 소개 -->
+
+    <section class="intro">
+
+        <div class="eyebrow">
+            WORKSPACE / TASK MANAGEMENT
+        </div>
+
+        <h1>MY TASKS</h1>
+
+        <p class="description">
+            안녕하세요,
+            <strong th:text="${loginNickname}">회원</strong>님.
+            오늘 해야 할 일을 정리하고 완료 상태를 관리하세요.
+        </p>
+
+    </section>
+
+    <!-- 알림 -->
+
+    <div class="message message-success"
+         th:if="${success != null}"
+         th:text="${success}">
+        저장되었습니다.
+    </div>
+
+    <div class="message message-error"
+         th:if="${error != null}"
+         th:text="${error}">
+        오류가 발생했습니다.
+    </div>
+
+    <!-- 통계 -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span class="stat-label">전체 할 일</span>
+
+            <strong class="stat-number purple"
+                    th:text="${totalCount}">
+                0
+            </strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">완료</span>
+
+            <strong class="stat-number green"
+                    th:text="${completedCount}">
+                0
+            </strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">미완료</span>
+
+            <strong class="stat-number"
+                    th:text="${pendingCount}">
+                0
+            </strong>
+        </div>
+
+    </div>
+
+    <!-- 진행률 -->
+
+    <section class="card">
+
+        <div class="progress-header">
+
+            <h2>전체 진행률</h2>
+
+            <span class="progress-value"
+                  th:text="|${progressPercentage}%|">
+                0%
+            </span>
+
+        </div>
+
+        <div class="progress-track"
+             role="progressbar"
+             aria-label="할 일 완료율"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             th:attr="aria-valuenow=${progressPercentage}">
+
+            <div class="progress-fill"
+                 th:style="|width: ${progressPercentage}%;|">
+            </div>
+
+        </div>
+
+        <p class="progress-note">
+            완료한 할 일의 비율을 표시합니다.
+        </p>
+
+    </section>
+
+    <!-- 할 일 추가 -->
+
+    <section class="card">
+
+        <h2 class="card-title">새로운 할 일 추가</h2>
+
+        <form class="create-form"
+              th:action="@{/tasks}"
+              action="/tasks"
+              method="post">
+
+            <input type="hidden"
+                   name="csrfToken"
+                   th:value="${csrfToken}">
+
+            <input class="task-input"
+                   type="text"
+                   name="title"
+                   maxlength="200"
+                   placeholder="예: MY WORLD 코드 정리하기"
+                   aria-label="새로운 할 일"
+                   required>
+
+            <button class="button button-primary"
+                    type="submit">
+                + 할 일 추가
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- 할 일 목록 -->
+
+    <section class="card">
+
+        <div class="list-header">
+
+            <h2>나의 할 일 목록</h2>
+
+            <div class="filters"
+                 aria-label="할 일 필터">
+
+                <button type="button"
+                        class="filter-button active"
+                        data-filter="all"
+                        aria-pressed="true">
+                    전체
+                </button>
+
+                <button type="button"
+                        class="filter-button"
+                        data-filter="pending"
+                        aria-pressed="false">
+                    미완료
+                </button>
+
+                <button type="button"
+                        class="filter-button"
+                        data-filter="completed"
+                        aria-pressed="false">
+                    완료
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- 할 일이 없을 때 -->
+
+        <div class="empty-state"
+             th:if="${#lists.isEmpty(tasks)}">
+
+            <div class="empty-icon">☑</div>
+
+            <h3>아직 등록된 할 일이 없습니다.</h3>
+
+            <p>
+                위 입력창에서 첫 번째 할 일을 등록해 보세요.
+            </p>
+
+        </div>
+
+        <!-- 할 일 목록 -->
+
+        <div class="task-list"
+             th:unless="${#lists.isEmpty(tasks)}">
+
+            <article class="task-item"
+                     th:each="task : ${tasks}"
+                     th:classappend="${task.completed} ? ' completed' : ''"
+                     th:attr="data-status=${task.completed} ? 'completed' : 'pending'">
+
+                <div class="task-row">
+
+                    <!-- 완료 토글 -->
+
+                    <form class="toggle-form"
+                          th:action="@{/tasks/{id}/toggle(id=${task.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="csrfToken"
+                               th:value="${csrfToken}">
+
+                        <button class="check-button"
+                                type="submit"
+                                th:attr="aria-label=${task.completed} ?
+                                '미완료로 변경' : '완료로 변경'"
+                                th:text="${task.completed} ? '✓' : ''">
+                        </button>
+
+                    </form>
+
+                    <!-- 제목 -->
+
+                    <div class="task-info">
+
+                        <p class="task-title"
+                           th:text="${task.title}">
+                            프로젝트 정리
+                        </p>
+
+                        <span class="task-date"
+                              th:if="${task.createdAt != null}"
+                              th:text="|등록일 ${#temporals.format(task.createdAt, 'yyyy-MM-dd HH:mm')}|">
+                            등록일
+                        </span>
+
+                    </div>
+
+                    <!-- 수정 / 삭제 -->
+
+                    <div class="task-actions">
+
+                        <button type="button"
+                                class="button button-secondary small-button edit-toggle">
+                            수정
+                        </button>
+
+                        <form th:action="@{/tasks/{id}/delete(id=${task.id})}"
+                              method="post"
+                              class="delete-form">
+
+                            <input type="hidden"
+                                   name="csrfToken"
+                                   th:value="${csrfToken}">
+
+                            <button type="submit"
+                                    class="button button-danger small-button">
+                                삭제
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <!-- 제목 수정 폼 -->
+
+                <div class="edit-panel" hidden>
+
+                    <form class="edit-form"
+                          th:action="@{/tasks/{id}/edit(id=${task.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="csrfToken"
+                               th:value="${csrfToken}">
+
+                        <input class="task-input"
+                               type="text"
+                               name="title"
+                               maxlength="200"
+                               th:value="${task.title}"
+                               aria-label="할 일 제목 수정"
+                               required>
+
+                        <button class="button button-primary"
+                                type="submit">
+                            저장
+                        </button>
+
+                        <button class="button button-secondary edit-cancel"
+                                type="button">
+                            취소
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="empty-state"
+             id="filterEmpty"
+             hidden>
+
+            <h3>해당하는 할 일이 없습니다.</h3>
+
+            <p>다른 필터를 선택해 보세요.</p>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        MY WORLD · PERSONAL TASK MANAGEMENT
+    </footer>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // =====================================
+        // 1. 할 일 수정창 열기
+        // =====================================
+
+        document.querySelectorAll(".edit-toggle")
+            .forEach(function (button) {
+
+                button.addEventListener("click", function () {
+
+                    const item = button.closest(".task-item");
+                    const panel = item.querySelector(".edit-panel");
+
+                    panel.hidden = !panel.hidden;
+
+                    if (!panel.hidden) {
+                        panel.querySelector(
+                            'input[name="title"]'
+                        ).focus();
+                    }
+                });
+            });
+
+        // =====================================
+        // 2. 수정 취소
+        // =====================================
+
+        document.querySelectorAll(".edit-cancel")
+            .forEach(function (button) {
+
+                button.addEventListener("click", function () {
+
+                    const panel = button.closest(".edit-panel");
+                    panel.hidden = true;
+                });
+            });
+
+        // =====================================
+        // 3. 삭제 확인
+        // =====================================
+
+        document.querySelectorAll(".delete-form")
+            .forEach(function (form) {
+
+                form.addEventListener("submit", function (event) {
+
+                    if (!confirm("이 할 일을 삭제하시겠습니까?")) {
+                        event.preventDefault();
+                    }
+                });
+            });
+
+        // =====================================
+        // 4. 전체 / 미완료 / 완료 필터
+        // =====================================
+
+        const filterButtons =
+            document.querySelectorAll(".filter-button");
+
+        const taskItems =
+            document.querySelectorAll(".task-item");
+
+        const filterEmpty =
+            document.getElementById("filterEmpty");
+
+        function applyFilter(filter) {
+
+            let visibleCount = 0;
+
+            taskItems.forEach(function (item) {
+
+                const status = item.dataset.status;
+
+                const show =
+                    filter === "all" ||
+                    filter === status;
+
+                item.hidden = !show;
+
+                if (show) {
+                    visibleCount++;
+                }
+            });
+
+            filterButtons.forEach(function (button) {
+
+                const active =
+                    button.dataset.filter === filter;
+
+                button.classList.toggle("active", active);
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
+            });
+
+            // 실제 할 일이 존재하지만
+            // 선택한 필터에 해당하는 항목이 없을 때
+            filterEmpty.hidden =
+                taskItems.length === 0 ||
+                visibleCount > 0;
+        }
+
+        filterButtons.forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                applyFilter(button.dataset.filter);
+            });
+        });
+
+        applyFilter("all");
+    });
+</script>
+
+</body>
+</html>
