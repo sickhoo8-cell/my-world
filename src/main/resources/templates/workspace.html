@@ -740,6 +740,15 @@
                 <span>내 정보 수정</span>
 
             </a>
+            <!-- MY TASKS 할 일 관리 -->
+            <a th:href="@{/tasks}"
+               href="/tasks"
+               class="mypage-menu-link">
+
+                <span aria-hidden="true">☑</span>
+                <span>MY TASKS · 할 일 관리</span>
+
+            </a>
 
             <!-- 관리자 전용 메뉴 -->
             <a th:if="${isAdmin}"

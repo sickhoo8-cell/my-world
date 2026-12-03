@@ -35,6 +35,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/mypage",
                         "/mypage/**",
 
+                        // 신규: MY TASKS 접근 보호
+                        "/tasks",
+                        "/tasks/**",
+
                         "/admin/**",
 
                         "/api",
